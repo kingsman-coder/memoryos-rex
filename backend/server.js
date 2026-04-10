@@ -6,7 +6,10 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 
 // ─── Middleware ──────────────────────────────────────────
-app.use(cors({ origin: ["http://localhost:3000", "http://localhost:5173"], credentials: true }));
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim())
+  : ["http://localhost:3000", "http://localhost:5173"];
+app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 
 // ─── Health check ───────────────────────────────────────
