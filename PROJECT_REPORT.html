@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemoryOS — Project Documentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['"Space Grotesk"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            surface: {
+              DEFAULT: '#131315',
+              dim: '#131315',
+              bright: '#39393b',
+              variant: '#353437',
+              container: '#201f21',
+              'container-low': '#1c1b1d',
+              'container-high': '#2a2a2c',
+              'container-highest': '#353437',
+              'container-lowest': '#0e0e10',
+              tint: '#adc6ff',
+            },
+            primary: {
+              DEFAULT: '#adc6ff',
+              container: '#4d8eff',
+              fixed: '#d8e2ff',
+              'fixed-dim': '#adc6ff',
+            },
+            secondary: {
+              DEFAULT: '#ddb7ff',
+              container: '#6f00be',
+              fixed: '#f0dbff',
+              'fixed-dim': '#ddb7ff',
+            },
+            tertiary: {
+              DEFAULT: '#ffb786',
+              container: '#df7412',
+              fixed: '#ffdcc6',
+              'fixed-dim': '#ffb786',
+            },
+            error: {
+              DEFAULT: '#ffb4ab',
+              container: '#93000a',
+            },
+            outline: {
+              DEFAULT: '#8c909f',
+              variant: '#424754',
+            },
+            'on-surface': '#e5e1e4',
+            'on-surface-variant': '#c2c6d6',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .print-white { background: white !important; color: #1a1a1a !important; }
+      .print-white * { color: #1a1a1a !important; }
+      .print-white .code-block { background: #f3f4f6 !important; color: #1f2937 !important; }
+      .print-white .code-block * { color: #1f2937 !important; }
+      .page-break { page-break-before: always; }
+      body { background: white !important; }
+    }
+
+    @media screen {
+      .page-break { border-top: 1px solid rgba(173, 198, 255, 0.1); margin-top: 4rem; padding-top: 4rem; }
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #131315;
+      color: #e5e1e4;
+    }
+
+    .glass-card {
+      background: rgba(53, 52, 55, 0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(173, 198, 255, 0.1);
+    }
+
+    .pulse-gradient {
+      background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%);
+    }
+
+    .pulse-gradient-text {
+      background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .code-block {
+      background: #0e0e10;
+      border: 1px solid rgba(66, 71, 84, 0.5);
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .color-swatch {
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: transform 0.2s;
+    }
+    .color-swatch:hover { transform: scale(1.05); }
+
+    .toc-link {
+      transition: color 0.2s, padding-left 0.2s;
+    }
+    .toc-link:hover {
+      color: #adc6ff;
+      padding-left: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .section-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 5rem;
+      line-height: 1;
+      opacity: 0.06;
+      position: absolute;
+      top: -1.5rem;
+      left: -0.5rem;
+      user-select: none;
+    }
+
+    .table-row:hover { background: rgba(173, 198, 255, 0.04); }
+
+    .font-sample-headline {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .font-sample-body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-sample-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ============================================================ -->
+  <!-- COVER PAGE -->
+  <!-- ============================================================ -->
+  <div class="min-h-screen flex flex-col items-center justify-center px-6 text-center relative overflow-hidden">
+    <!-- Background glow -->
+    <div class="absolute w-[600px] h-[600px] rounded-full opacity-10 blur-[120px] pointer-events-none" style="background: radial-gradient(circle, #4d8eff 0%, #6f00be 100%); top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+
+    <div class="relative z-10">
+      <!-- Logo mark -->
+      <div class="w-20 h-20 rounded-2xl pulse-gradient mx-auto mb-8 flex items-center justify-center shadow-lg shadow-primary/20">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#001a42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a7 7 0 0 1 7 7c0 3-2 5.5-4 7.5L12 22l-3-5.5C7 14.5 5 12 5 9a7 7 0 0 1 7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+      </div>
+
+      <h1 class="font-headline font-bold text-5xl md:text-7xl tracking-tight mb-4">
+        Memory<span class="pulse-gradient-text">OS</span>
+      </h1>
+      <p class="text-xl md:text-2xl text-on-surface-variant max-w-2xl mx-auto mb-10 leading-relaxed">
+        AI Memory Layer &amp; Smart Compressing<br/>SaaS Platform
+      </p>
+      <p class="text-sm text-outline uppercase tracking-[0.25em] font-headline font-medium mb-12">
+        Project Documentation
+      </p>
+
+      <!-- Tech stack badges -->
+      <div class="flex flex-wrap gap-3 justify-center mb-10">
+        <span class="badge bg-[#0e0e10] text-primary border border-primary/20">Next.js 16</span>
+        <span class="badge bg-[#0e0e10] text-primary border border-primary/20">React 19</span>
+        <span class="badge bg-[#0e0e10] text-secondary border border-secondary/20">Tailwind CSS v4</span>
+        <span class="badge bg-[#0e0e10] text-tertiary border border-tertiary/20">Express.js</span>
+        <span class="badge bg-[#0e0e10] text-tertiary border border-tertiary/20">Prisma 6</span>
+        <span class="badge bg-[#0e0e10] text-primary border border-primary/20">PostgreSQL 16</span>
+        <span class="badge bg-[#0e0e10] text-secondary border border-secondary/20">TypeScript 5</span>
+        <span class="badge bg-[#0e0e10] text-on-surface-variant border border-outline-variant/30">Docker</span>
+        <span class="badge bg-[#0e0e10] text-on-surface-variant border border-outline-variant/30">Nginx</span>
+        <span class="badge bg-[#0e0e10] text-primary border border-primary/20">JWT Auth</span>
+      </div>
+
+      <!-- Generated date -->
+      <p class="text-xs text-outline font-mono">
+        Generated <span id="gen-date"></span>
+      </p>
+      <script>
+        document.getElementById('gen-date').textContent = new Date().toLocaleDateString('en-US', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+      </script>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TABLE OF CONTENTS -->
+  <!-- ============================================================ -->
+  <div class="page-break max-w-4xl mx-auto px-6 print-white">
+    <h2 class="font-headline font-bold text-3xl mb-8 pulse-gradient-text">Table of Contents</h2>
+    <nav class="glass-card rounded-2xl p-8">
+      <ol class="space-y-4 text-lg">
+        <li><a href="#design-system" class="toc-link flex items-baseline gap-4 text-on-surface-variant">
+          <span class="font-mono text-sm text-primary w-8">01</span>
+          <span>Design System</span>
+          <span class="flex-1 border-b border-outline-variant/20 mx-2 mb-1"></span>
+          <span class="font-mono text-sm text-outline">Colors, Typography, Components</span>
+        </a></li>
+        <li><a href="#pages" class="toc-link flex items-baseline gap-4 text-on-surface-variant">
+          <span class="font-mono text-sm text-primary w-8">02</span>
+          <span>Pages &amp; Screens</span>
+          <span class="flex-1 border-b border-outline-variant/20 mx-2 mb-1"></span>
+          <span class="font-mono text-sm text-outline">14 Application Pages</span>
+        </a></li>
+        <li><a href="#architecture" class="toc-link flex items-baseline gap-4 text-on-surface-variant">
+          <span class="font-mono text-sm text-primary w-8">03</span>
+          <span>Architecture</span>
+          <span class="flex-1 border-b border-outline-variant/20 mx-2 mb-1"></span>
+          <span class="font-mono text-sm text-outline">File Structure, Database, API</span>
+        </a></li>
+        <li><a href="#api-reference" class="toc-link flex items-baseline gap-4 text-on-surface-variant">
+          <span class="font-mono text-sm text-primary w-8">04</span>
+          <span>API Reference</span>
+          <span class="flex-1 border-b border-outline-variant/20 mx-2 mb-1"></span>
+          <span class="font-mono text-sm text-outline">11 Route Groups, 30+ Endpoints</span>
+        </a></li>
+        <li><a href="#setup" class="toc-link flex items-baseline gap-4 text-on-surface-variant">
+          <span class="font-mono text-sm text-primary w-8">05</span>
+          <span>Setup Guide</span>
+          <span class="flex-1 border-b border-outline-variant/20 mx-2 mb-1"></span>
+          <span class="font-mono text-sm text-outline">Installation, Environment, Run</span>
+        </a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1: DESIGN SYSTEM -->
+  <!-- ============================================================ -->
+  <section id="design-system" class="page-break max-w-5xl mx-auto px-6 print-white">
+    <div class="relative">
+      <span class="section-number">01</span>
+      <p class="font-mono text-sm text-primary mb-2 uppercase tracking-[0.2em]">Section 01</p>
+      <h2 class="font-headline font-bold text-4xl mb-2">Design System</h2>
+      <p class="text-on-surface-variant mb-12">Material Design 3 tokens &mdash; dark theme with glass-morphism</p>
+    </div>
+
+    <!-- Color Palette -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Color Palette</h3>
+
+    <!-- Primary colors -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Primary</h4>
+    <div class="flex flex-wrap gap-4 mb-8">
+      <div class="text-center">
+        <div class="color-swatch" style="background: #adc6ff;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Primary</p>
+        <p class="text-xs font-mono text-outline">#adc6ff</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #4d8eff;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Container</p>
+        <p class="text-xs font-mono text-outline">#4d8eff</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #d8e2ff;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Fixed</p>
+        <p class="text-xs font-mono text-outline">#d8e2ff</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #002e6a;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">On-Primary</p>
+        <p class="text-xs font-mono text-outline">#002e6a</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #005ac2;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Inverse</p>
+        <p class="text-xs font-mono text-outline">#005ac2</p>
+      </div>
+    </div>
+
+    <!-- Secondary colors -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Secondary</h4>
+    <div class="flex flex-wrap gap-4 mb-8">
+      <div class="text-center">
+        <div class="color-swatch" style="background: #ddb7ff;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Secondary</p>
+        <p class="text-xs font-mono text-outline">#ddb7ff</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #6f00be;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Container</p>
+        <p class="text-xs font-mono text-outline">#6f00be</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #f0dbff;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Fixed</p>
+        <p class="text-xs font-mono text-outline">#f0dbff</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #490080;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">On-Secondary</p>
+        <p class="text-xs font-mono text-outline">#490080</p>
+      </div>
+    </div>
+
+    <!-- Tertiary colors -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Tertiary</h4>
+    <div class="flex flex-wrap gap-4 mb-8">
+      <div class="text-center">
+        <div class="color-swatch" style="background: #ffb786;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Tertiary</p>
+        <p class="text-xs font-mono text-outline">#ffb786</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #df7412;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Container</p>
+        <p class="text-xs font-mono text-outline">#df7412</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #ffdcc6;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Fixed</p>
+        <p class="text-xs font-mono text-outline">#ffdcc6</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #502400;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">On-Tertiary</p>
+        <p class="text-xs font-mono text-outline">#502400</p>
+      </div>
+    </div>
+
+    <!-- Error & Neutral -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Error &amp; Neutral</h4>
+    <div class="flex flex-wrap gap-4 mb-8">
+      <div class="text-center">
+        <div class="color-swatch" style="background: #ffb4ab;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Error</p>
+        <p class="text-xs font-mono text-outline">#ffb4ab</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #93000a;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Error Cont.</p>
+        <p class="text-xs font-mono text-outline">#93000a</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #8c909f;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Outline</p>
+        <p class="text-xs font-mono text-outline">#8c909f</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #424754;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Outline Var.</p>
+        <p class="text-xs font-mono text-outline">#424754</p>
+      </div>
+    </div>
+
+    <!-- Surface system -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Surface System</h4>
+    <div class="flex flex-wrap gap-4 mb-12">
+      <div class="text-center">
+        <div class="color-swatch" style="background: #0e0e10;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Lowest</p>
+        <p class="text-xs font-mono text-outline">#0e0e10</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #131315;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Surface</p>
+        <p class="text-xs font-mono text-outline">#131315</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #1c1b1d;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Cont. Low</p>
+        <p class="text-xs font-mono text-outline">#1c1b1d</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #201f21;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Container</p>
+        <p class="text-xs font-mono text-outline">#201f21</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #2a2a2c;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Cont. High</p>
+        <p class="text-xs font-mono text-outline">#2a2a2c</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #353437;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">Highest</p>
+        <p class="text-xs font-mono text-outline">#353437</p>
+      </div>
+      <div class="text-center">
+        <div class="color-swatch" style="background: #e5e1e4;"></div>
+        <p class="text-xs mt-2 font-mono text-on-surface-variant">On-Surface</p>
+        <p class="text-xs font-mono text-outline">#e5e1e4</p>
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Typography</h3>
+    <div class="glass-card rounded-2xl p-8 mb-8 space-y-8">
+      <!-- Space Grotesk -->
+      <div>
+        <p class="text-xs uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Headlines &mdash; Space Grotesk</p>
+        <div class="space-y-3">
+          <p class="font-sample-headline font-bold text-5xl">Display Large &mdash; 48px Bold</p>
+          <p class="font-sample-headline font-bold text-4xl">Heading 1 &mdash; 36px Bold</p>
+          <p class="font-sample-headline font-semibold text-2xl">Heading 2 &mdash; 24px Semibold</p>
+          <p class="font-sample-headline font-medium text-xl">Heading 3 &mdash; 20px Medium</p>
+          <p class="font-sample-headline font-medium text-base">Subtitle &mdash; 16px Medium</p>
+        </div>
+      </div>
+      <!-- Inter -->
+      <div>
+        <p class="text-xs uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Body &amp; Labels &mdash; Inter</p>
+        <div class="space-y-3">
+          <p class="font-sample-body text-lg">Body Large &mdash; 18px Regular. The quick brown fox jumps over the lazy dog.</p>
+          <p class="font-sample-body text-base">Body Medium &mdash; 16px Regular. The quick brown fox jumps over the lazy dog.</p>
+          <p class="font-sample-body text-sm text-on-surface-variant">Body Small &mdash; 14px Regular. The quick brown fox jumps over the lazy dog.</p>
+          <p class="font-sample-body text-xs font-bold uppercase tracking-[0.15em] text-outline">Label &mdash; 12px Bold Uppercase Tracking</p>
+        </div>
+      </div>
+      <!-- JetBrains Mono -->
+      <div>
+        <p class="text-xs uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Code &mdash; JetBrains Mono</p>
+        <div class="space-y-3">
+          <p class="font-sample-mono text-sm">const api = await fetch('/api/memories');</p>
+          <p class="font-sample-mono text-xs text-on-surface-variant">mos_7f3k9a2b...x4d1 &mdash; API Key Format</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Library -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Component Library</h3>
+
+    <!-- Buttons -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Buttons</h4>
+    <div class="glass-card rounded-2xl p-8 mb-6">
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <button class="rounded-xl font-headline font-bold px-8 py-4 text-lg transition-all hover:scale-[1.02]" style="background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%); color: #001a42;">
+          Primary Large
+        </button>
+        <button class="rounded-xl font-headline font-bold px-6 py-3 transition-all hover:scale-[1.02]" style="background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%); color: #001a42;">
+          Primary Medium
+        </button>
+        <button class="rounded-xl font-headline font-bold px-4 py-2 text-sm transition-all hover:scale-[1.02]" style="background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%); color: #001a42;">
+          Primary Small
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <button class="glass-card rounded-xl font-headline font-bold px-8 py-4 text-lg text-on-surface-variant border border-outline-variant/30 transition-all hover:scale-[1.02]">
+          Secondary Large
+        </button>
+        <button class="glass-card rounded-xl font-headline font-bold px-6 py-3 text-on-surface-variant border border-outline-variant/30 transition-all hover:scale-[1.02]">
+          Secondary Medium
+        </button>
+        <button class="glass-card rounded-xl font-headline font-bold px-4 py-2 text-sm text-on-surface-variant border border-outline-variant/30 transition-all hover:scale-[1.02]">
+          Secondary Small
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button class="rounded-xl font-headline font-bold px-6 py-3 text-zinc-400 hover:text-zinc-100 transition-all">
+          Ghost Button
+        </button>
+        <button class="rounded-xl font-headline font-bold px-6 py-3 opacity-50 cursor-not-allowed" style="background: linear-gradient(135deg, #adc6ff 0%, #ddb7ff 100%); color: #001a42;">
+          Disabled
+        </button>
+      </div>
+      <div class="code-block p-4 mt-6">
+        <pre class="text-emerald-400"><span class="text-purple-400">&lt;Button</span> <span class="text-sky-300">variant</span>=<span class="text-amber-300">"primary"</span> <span class="text-sky-300">size</span>=<span class="text-amber-300">"lg"</span><span class="text-purple-400">&gt;</span><span class="text-zinc-300">Get Started</span><span class="text-purple-400">&lt;/Button&gt;</span>
+<span class="text-purple-400">&lt;Button</span> <span class="text-sky-300">variant</span>=<span class="text-amber-300">"secondary"</span><span class="text-purple-400">&gt;</span><span class="text-zinc-300">Learn More</span><span class="text-purple-400">&lt;/Button&gt;</span>
+<span class="text-purple-400">&lt;Button</span> <span class="text-sky-300">variant</span>=<span class="text-amber-300">"ghost"</span><span class="text-purple-400">&gt;</span><span class="text-zinc-300">Cancel</span><span class="text-purple-400">&lt;/Button&gt;</span></pre>
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Cards</h4>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div class="glass-card rounded-3xl p-8">
+        <h4 class="font-headline font-semibold text-lg mb-2">Default Card</h4>
+        <p class="text-sm text-on-surface-variant">Glass-morphism card with blur backdrop, semi-transparent background, and subtle primary border.</p>
+      </div>
+      <div class="glass-card rounded-3xl p-8 hover:bg-surface-container-highest transition-colors duration-200 cursor-pointer">
+        <h4 class="font-headline font-semibold text-lg mb-2">Hoverable Card</h4>
+        <p class="text-sm text-on-surface-variant">Adds hover:bg-surface-container-highest transition on mouse over.</p>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Inputs</h4>
+    <div class="glass-card rounded-2xl p-8 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 font-headline">Email Address</label>
+          <input type="text" placeholder="you@example.com" class="w-full rounded-xl px-4 py-3 text-sm placeholder:text-zinc-600 border transition-colors" style="background: #1c1b1d; border-color: rgba(66,71,84,0.3); color: #e5e1e4;" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 font-headline">API Key</label>
+          <input type="text" placeholder="mos_..." class="w-full rounded-xl px-4 py-3 text-sm font-mono placeholder:text-zinc-600 border transition-colors" style="background: #1c1b1d; border-color: rgba(66,71,84,0.3); color: #e5e1e4;" />
+        </div>
+      </div>
+      <div class="code-block p-4 mt-6">
+        <pre class="text-emerald-400"><span class="text-purple-400">&lt;Input</span> <span class="text-sky-300">label</span>=<span class="text-amber-300">"Email Address"</span> <span class="text-sky-300">placeholder</span>=<span class="text-amber-300">"you@example.com"</span> <span class="text-purple-400">/&gt;</span></pre>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Badges</h4>
+    <div class="glass-card rounded-2xl p-8">
+      <div class="flex flex-wrap gap-3">
+        <span class="badge bg-primary/10 text-primary border border-primary/20">Active</span>
+        <span class="badge bg-secondary/10 text-secondary border border-secondary/20">Pro Plan</span>
+        <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20">Warning</span>
+        <span class="badge bg-error/10 text-error border border-error/20">Error</span>
+        <span class="badge bg-surface-container-high text-on-surface-variant border border-outline-variant/20">Default</span>
+        <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Success</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2: PAGES & SCREENS -->
+  <!-- ============================================================ -->
+  <section id="pages" class="page-break max-w-5xl mx-auto px-6 print-white">
+    <div class="relative">
+      <span class="section-number">02</span>
+      <p class="font-mono text-sm text-primary mb-2 uppercase tracking-[0.2em]">Section 02</p>
+      <h2 class="font-headline font-bold text-4xl mb-2">Pages &amp; Screens</h2>
+      <p class="text-on-surface-variant mb-12">14 application pages built with Next.js 16 App Router</p>
+    </div>
+
+    <div class="space-y-4">
+      <!-- Page rows -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-outline-variant/20">
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline w-12">#</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline">Route</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline">Page</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline hidden md:table-cell">Description</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline w-24">Auth</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-outline-variant/10">
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">01</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/</td>
+              <td class="px-6 py-4 font-headline font-medium">Landing Page</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Hero section, feature grid, pricing preview, CTA</td>
+              <td class="px-6 py-4"><span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">Public</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">02</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/login</td>
+              <td class="px-6 py-4 font-headline font-medium">Login</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Email + password authentication with JWT tokens</td>
+              <td class="px-6 py-4"><span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">Public</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">03</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/register</td>
+              <td class="px-6 py-4 font-headline font-medium">Register</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Sign up with name, email, and password</td>
+              <td class="px-6 py-4"><span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">Public</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">04</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/dashboard</td>
+              <td class="px-6 py-4 font-headline font-medium">Dashboard</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Main hub with stats, recent memories, quick actions</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">05</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/projects</td>
+              <td class="px-6 py-4 font-headline font-medium">Projects</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">List all projects with grid/list view toggle</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">06</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/projects/[id]</td>
+              <td class="px-6 py-4 font-headline font-medium">Project Detail</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Project name, description, API key, memories, stats</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">07</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/memory-explorer</td>
+              <td class="px-6 py-4 font-headline font-medium">Memory Explorer</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Visual explorer for browsing memories across projects</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">08</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/api-keys</td>
+              <td class="px-6 py-4 font-headline font-medium">API Keys</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Generate, list, and revoke API keys (mos_* prefix)</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">09</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/analytics</td>
+              <td class="px-6 py-4 font-headline font-medium">Analytics</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Usage charts, date range filters, summary statistics</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">10</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/docs</td>
+              <td class="px-6 py-4 font-headline font-medium">Documentation</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Developer API reference and integration guides</td>
+              <td class="px-6 py-4"><span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">Public</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">11</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/pricing</td>
+              <td class="px-6 py-4 font-headline font-medium">Pricing</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Three-tier pricing: Free, Pro, Enterprise plans</td>
+              <td class="px-6 py-4"><span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px]">Public</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">12</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/settings</td>
+              <td class="px-6 py-4 font-headline font-medium">Settings</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Account settings: profile, security, preferences</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">13</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/onboarding</td>
+              <td class="px-6 py-4 font-headline font-medium">Onboarding</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">Multi-step onboarding wizard after first signup</td>
+              <td class="px-6 py-4"><span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px]">Auth</span></td>
+            </tr>
+            <tr class="table-row transition-colors">
+              <td class="px-6 py-4 font-mono text-sm text-primary">14</td>
+              <td class="px-6 py-4 font-mono text-sm text-tertiary">/admin</td>
+              <td class="px-6 py-4 font-headline font-medium">Admin Panel</td>
+              <td class="px-6 py-4 text-sm text-on-surface-variant hidden md:table-cell">User management, system stats, role-gated access</td>
+              <td class="px-6 py-4"><span class="badge bg-secondary/10 text-secondary border border-secondary/20 text-[10px]">Admin</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Page flow diagram -->
+    <h3 class="font-headline font-semibold text-2xl mt-12 mb-6">User Flow</h3>
+    <div class="glass-card rounded-2xl p-8">
+      <div class="code-block p-6 font-mono text-xs leading-relaxed">
+        <pre>
+<span class="text-primary">Landing (/)</span>
+    |
+    +---> <span class="text-secondary">/register</span> ---> <span class="text-tertiary">/onboarding</span> ---> <span class="text-primary">/dashboard</span>
+    |                                                  |
+    +---> <span class="text-secondary">/login</span> ----------------------------+
+    |                                                  |
+    +---> <span class="text-emerald-400">/pricing</span>                          +---> <span class="text-primary">/projects</span> ---> <span class="text-primary">/projects/[id]</span>
+    |                                                  |
+    +---> <span class="text-emerald-400">/docs</span>                             +---> <span class="text-primary">/memory-explorer</span>
+                                                       |
+                                                       +---> <span class="text-primary">/api-keys</span>
+                                                       |
+                                                       +---> <span class="text-primary">/analytics</span>
+                                                       |
+                                                       +---> <span class="text-primary">/settings</span>
+                                                       |
+                                                       +---> <span class="text-secondary">/admin</span> <span class="text-zinc-500">(role: ADMIN)</span>
+        </pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3: ARCHITECTURE -->
+  <!-- ============================================================ -->
+  <section id="architecture" class="page-break max-w-5xl mx-auto px-6 print-white">
+    <div class="relative">
+      <span class="section-number">03</span>
+      <p class="font-mono text-sm text-primary mb-2 uppercase tracking-[0.2em]">Section 03</p>
+      <h2 class="font-headline font-bold text-4xl mb-2">Architecture</h2>
+      <p class="text-on-surface-variant mb-12">Full-stack monorepo with Docker Compose orchestration</p>
+    </div>
+
+    <!-- Tech Stack Diagram -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">System Overview</h3>
+    <div class="glass-card rounded-2xl p-8 mb-10">
+      <div class="code-block p-6 font-mono text-xs leading-loose">
+        <pre>
+<span class="text-zinc-500">  +-------------------------------------------------------------------+</span>
+<span class="text-zinc-500">  |</span>  <span class="text-primary font-bold">CLIENT BROWSER</span>                                                  <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  |</span>  Next.js 16 (Static Export) + React 19 + Tailwind CSS v4          <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+                                     <span class="text-zinc-500">|</span>
+                          <span class="text-zinc-500">HTTP / Port 3000</span>
+                                     <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+<span class="text-zinc-500">  |</span>  <span class="text-tertiary font-bold">NGINX</span> (Reverse Proxy)                                           <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  |</span>  Static SPA serving  |  /api/* --> Express backend                <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+                                     <span class="text-zinc-500">|</span>
+                          <span class="text-zinc-500">HTTP / Port 8000</span>
+                                     <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+<span class="text-zinc-500">  |</span>  <span class="text-secondary font-bold">EXPRESS.JS API</span> (Node.js 20)                                     <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  |</span>  11 Route Groups | JWT Auth | express-validator                  <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  |</span>  Middleware: auth.js | errorHandler.js | validate.js               <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+                                     <span class="text-zinc-500">|</span>
+                          <span class="text-zinc-500">Prisma ORM / Port 5432</span>
+                                     <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +----------------------------------+--------------------------------+</span>
+<span class="text-zinc-500">  |</span>  <span class="text-emerald-400 font-bold">POSTGRESQL 16</span> (Alpine)                                          <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  |</span>  10 Models | UUID PKs | Enum Types | JSON Fields                 <span class="text-zinc-500">|</span>
+<span class="text-zinc-500">  +-------------------------------------------------------------------+</span>
+        </pre>
+      </div>
+    </div>
+
+    <!-- File Structure: Frontend -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">File Structure</h3>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+      <!-- Frontend -->
+      <div>
+        <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Frontend</h4>
+        <div class="code-block p-6 text-xs leading-relaxed h-full">
+          <pre><span class="text-primary">frontend/</span>
+<span class="text-zinc-500">├──</span> <span class="text-primary">src/</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-primary">app/</span>                    <span class="text-zinc-600"># Next.js 16 App Router</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">page.tsx</span>            <span class="text-zinc-600"># Landing page</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">layout.tsx</span>          <span class="text-zinc-600"># Root layout</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-secondary">globals.css</span>         <span class="text-zinc-600"># Design tokens</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">admin/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">analytics/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">api-keys/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">dashboard/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">docs/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">login/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">memory-explorer/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">onboarding/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">pricing/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">projects/</span>
+<span class="text-zinc-500">│   │   │   └──</span> <span class="text-primary">[id]/</span>           <span class="text-zinc-600"># Dynamic route</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-primary">register/</span>
+<span class="text-zinc-500">│   │   └──</span> <span class="text-primary">settings/</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-primary">components/</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">DashboardNavbar.tsx</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">Navbar.tsx</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">Footer.tsx</span>
+<span class="text-zinc-500">│   │   ├──</span> <span class="text-tertiary">Layout.tsx</span>
+<span class="text-zinc-500">│   │   └──</span> <span class="text-primary">ui/</span>
+<span class="text-zinc-500">│   │       ├──</span> <span class="text-tertiary">Button.tsx</span>
+<span class="text-zinc-500">│   │       ├──</span> <span class="text-tertiary">Card.tsx</span>
+<span class="text-zinc-500">│   │       ├──</span> <span class="text-tertiary">Input.tsx</span>
+<span class="text-zinc-500">│   │       ├──</span> <span class="text-tertiary">Badge.tsx</span>
+<span class="text-zinc-500">│   │       └──</span> <span class="text-tertiary">StatCard.tsx</span>
+<span class="text-zinc-500">│   └──</span> <span class="text-primary">lib/</span>
+<span class="text-zinc-500">│       └──</span> <span class="text-tertiary">api.ts</span>              <span class="text-zinc-600"># Fetch + JWT</span>
+<span class="text-zinc-500">├──</span> <span class="text-tertiary">Dockerfile</span>
+<span class="text-zinc-500">├──</span> <span class="text-tertiary">nginx.conf</span>
+<span class="text-zinc-500">├──</span> <span class="text-tertiary">next.config.ts</span>
+<span class="text-zinc-500">└──</span> <span class="text-tertiary">tsconfig.json</span></pre>
+        </div>
+      </div>
+
+      <!-- Backend -->
+      <div>
+        <h4 class="text-sm uppercase tracking-[0.15em] text-outline font-headline font-medium mb-4">Backend</h4>
+        <div class="code-block p-6 text-xs leading-relaxed h-full">
+          <pre><span class="text-primary">backend/</span>
+<span class="text-zinc-500">├──</span> <span class="text-primary">routes/</span>                   <span class="text-zinc-600"># 11 endpoint groups</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">auth.js</span>              <span class="text-zinc-600"># 153 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">projects.js</span>          <span class="text-zinc-600"># 134 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">memories.js</span>          <span class="text-zinc-600"># 164 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">apiKeys.js</span>           <span class="text-zinc-600"># 129 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">analytics.js</span>         <span class="text-zinc-600"># 96 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">settings.js</span>          <span class="text-zinc-600"># 99 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">plans.js</span>             <span class="text-zinc-600"># 99 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">docs.js</span>              <span class="text-zinc-600"># 108 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">content.js</span>           <span class="text-zinc-600"># 103 LOC</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">onboarding.js</span>        <span class="text-zinc-600"># 62 LOC</span>
+<span class="text-zinc-500">│   └──</span> <span class="text-tertiary">admin.js</span>             <span class="text-zinc-600"># 138 LOC</span>
+<span class="text-zinc-500">├──</span> <span class="text-primary">middleware/</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">auth.js</span>              <span class="text-zinc-600"># JWT verify</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-tertiary">errorHandler.js</span>      <span class="text-zinc-600"># Error responses</span>
+<span class="text-zinc-500">│   └──</span> <span class="text-tertiary">validate.js</span>          <span class="text-zinc-600"># Validation</span>
+<span class="text-zinc-500">├──</span> <span class="text-primary">lib/</span>
+<span class="text-zinc-500">│   └──</span> <span class="text-tertiary">prisma.js</span>            <span class="text-zinc-600"># Client instance</span>
+<span class="text-zinc-500">├──</span> <span class="text-primary">prisma/</span>
+<span class="text-zinc-500">│   ├──</span> <span class="text-secondary">schema.prisma</span>        <span class="text-zinc-600"># 10 models</span>
+<span class="text-zinc-500">│   └──</span> <span class="text-tertiary">seed.js</span>              <span class="text-zinc-600"># DB init</span>
+<span class="text-zinc-500">├──</span> <span class="text-tertiary">server.js</span>                <span class="text-zinc-600"># Express app</span>
+<span class="text-zinc-500">├──</span> <span class="text-tertiary">Dockerfile</span>
+<span class="text-zinc-500">├──</span> <span class="text-zinc-600">.env</span>
+<span class="text-zinc-500">└──</span> <span class="text-zinc-600">.env.example</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Database Schema -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Database Schema</h3>
+    <div class="glass-card rounded-2xl p-8 mb-10">
+      <div class="code-block p-6 font-mono text-xs leading-loose">
+        <pre>
+<span class="text-zinc-500">  ┌─────────────────────────────────────────────────────────────┐</span>
+<span class="text-zinc-500">  │</span>                   <span class="text-primary font-bold">DATABASE MODELS</span>                          <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  ├─────────────────────────────────────────────────────────────┤</span>
+<span class="text-zinc-500">  │</span>                                                             <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>  <span class="text-secondary">User</span> ──┬──> <span class="text-primary">Project</span> ──> <span class="text-tertiary">Memory</span>                        <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         │      └──> <span class="text-tertiary">UsageRecord</span>                           <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         ├──> <span class="text-primary">ApiKey</span>                                      <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         ├──> <span class="text-primary">UserSettings</span>                                <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         ├──> <span class="text-primary">RefreshToken</span>                                <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         └──> <span class="text-tertiary">UsageRecord</span>                                 <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>                                                             <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>  <span class="text-emerald-400">Plan</span>           <span class="text-zinc-600">(standalone — pricing tiers)</span>              <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>  <span class="text-emerald-400">ContentBlock</span>   <span class="text-zinc-600">(standalone — CMS content)</span>               <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>  <span class="text-emerald-400">DocArticle</span>     <span class="text-zinc-600">(standalone — documentation)</span>             <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>                                                             <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  ├─────────────────────────────────────────────────────────────┤</span>
+<span class="text-zinc-500">  │</span>  <span class="text-zinc-600">Enums:</span> Role | ProjectStatus | MemoryType |               <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  │</span>         UsageType | BillingInterval                         <span class="text-zinc-500">│</span>
+<span class="text-zinc-500">  └─────────────────────────────────────────────────────────────┘</span>
+        </pre>
+      </div>
+    </div>
+
+    <!-- Docker Compose -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Docker Compose Services</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass-card rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-xl bg-primary/10 mx-auto mb-4 flex items-center justify-center">
+          <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h4 class="font-headline font-semibold text-lg mb-2 text-primary">frontend</h4>
+        <p class="text-sm text-on-surface-variant mb-3">Next.js static export served by Nginx</p>
+        <span class="badge bg-surface-container text-on-surface-variant border border-outline-variant/20">Port 3000</span>
+      </div>
+      <div class="glass-card rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-xl bg-secondary/10 mx-auto mb-4 flex items-center justify-center">
+          <svg class="w-6 h-6 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+        </div>
+        <h4 class="font-headline font-semibold text-lg mb-2 text-secondary">api</h4>
+        <p class="text-sm text-on-surface-variant mb-3">Express.js + Prisma + JWT authentication</p>
+        <span class="badge bg-surface-container text-on-surface-variant border border-outline-variant/20">Port 8000</span>
+      </div>
+      <div class="glass-card rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 mx-auto mb-4 flex items-center justify-center">
+          <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        </div>
+        <h4 class="font-headline font-semibold text-lg mb-2 text-emerald-400">db</h4>
+        <p class="text-sm text-on-surface-variant mb-3">PostgreSQL 16 Alpine with persistent volume</p>
+        <span class="badge bg-surface-container text-on-surface-variant border border-outline-variant/20">Port 5432</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 4: API REFERENCE -->
+  <!-- ============================================================ -->
+  <section id="api-reference" class="page-break max-w-5xl mx-auto px-6 print-white">
+    <div class="relative">
+      <span class="section-number">04</span>
+      <p class="font-mono text-sm text-primary mb-2 uppercase tracking-[0.2em]">Section 04</p>
+      <h2 class="font-headline font-bold text-4xl mb-2">API Reference</h2>
+      <p class="text-on-surface-variant mb-12">11 route groups &bull; 1,285 LOC &bull; 30+ endpoints</p>
+    </div>
+
+    <div class="space-y-6">
+
+      <!-- Auth -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center gap-3">
+          <span class="badge bg-primary/10 text-primary border border-primary/20">Auth</span>
+          <span class="font-mono text-sm text-on-surface-variant">/api/auth/*</span>
+          <span class="text-xs text-outline ml-auto">153 LOC</span>
+        </div>
+        <div class="divide-y divide-outline-variant/10">
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/auth/register</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Create new account</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/auth/login</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Authenticate, receive JWT</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/auth/refresh</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Rotate refresh token</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/auth/me</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Get current user profile</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center gap-3">
+          <span class="badge bg-secondary/10 text-secondary border border-secondary/20">Projects</span>
+          <span class="font-mono text-sm text-on-surface-variant">/api/projects/*</span>
+          <span class="text-xs text-outline ml-auto">134 LOC</span>
+        </div>
+        <div class="divide-y divide-outline-variant/10">
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/projects</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">List projects (paginated)</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/projects/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Get project details</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/projects</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Create new project</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20 text-[10px] w-16 justify-center">PUT</span>
+            <span class="font-mono text-sm">/api/projects/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Update project</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-error/10 text-error border border-error/20 text-[10px] w-16 justify-center">DELETE</span>
+            <span class="font-mono text-sm">/api/projects/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Delete project</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memories -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center gap-3">
+          <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20">Memories</span>
+          <span class="font-mono text-sm text-on-surface-variant">/api/memories/*</span>
+          <span class="text-xs text-outline ml-auto">164 LOC</span>
+        </div>
+        <div class="divide-y divide-outline-variant/10">
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/memories</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">List with type/tags/search filter</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/memories/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Get memory details</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/memories</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Store memory (with compression)</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20 text-[10px] w-16 justify-center">PUT</span>
+            <span class="font-mono text-sm">/api/memories/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Update memory</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-error/10 text-error border border-error/20 text-[10px] w-16 justify-center">DELETE</span>
+            <span class="font-mono text-sm">/api/memories/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Delete memory</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- API Keys -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center gap-3">
+          <span class="badge bg-primary/10 text-primary border border-primary/20">API Keys</span>
+          <span class="font-mono text-sm text-on-surface-variant">/api/api-keys/*</span>
+          <span class="text-xs text-outline ml-auto">129 LOC</span>
+        </div>
+        <div class="divide-y divide-outline-variant/10">
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/api-keys</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">List all API keys</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] w-16 justify-center">POST</span>
+            <span class="font-mono text-sm">/api/api-keys</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Generate new key (mos_*)</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20 text-[10px] w-16 justify-center">PUT</span>
+            <span class="font-mono text-sm">/api/api-keys/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Update key name/settings</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-error/10 text-error border border-error/20 text-[10px] w-16 justify-center">DELETE</span>
+            <span class="font-mono text-sm">/api/api-keys/:id</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Revoke API key</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-outline-variant/20 flex items-center gap-3">
+          <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Analytics</span>
+          <span class="font-mono text-sm text-on-surface-variant">/api/analytics/*</span>
+          <span class="text-xs text-outline ml-auto">96 LOC</span>
+        </div>
+        <div class="divide-y divide-outline-variant/10">
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/analytics/overview</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Dashboard statistics</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/analytics/usage</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Usage records with filters</span>
+          </div>
+          <div class="px-6 py-3 flex items-center gap-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20 text-[10px] w-16 justify-center">GET</span>
+            <span class="font-mono text-sm">/api/analytics/usage/summary</span>
+            <span class="text-sm text-on-surface-variant ml-auto hidden sm:block">Grouped by type</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact route cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20">Settings</span>
+            <span class="text-xs text-outline">99 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/settings</span></p>
+            <p><span class="text-tertiary">PUT</span> <span class="text-on-surface-variant">/api/settings/preferences</span></p>
+            <p><span class="text-tertiary">PUT</span> <span class="text-on-surface-variant">/api/settings/profile</span></p>
+            <p><span class="text-tertiary">PUT</span> <span class="text-on-surface-variant">/api/settings/password</span></p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-secondary/10 text-secondary border border-secondary/20">Plans</span>
+            <span class="text-xs text-outline">99 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/plans</span> <span class="text-zinc-600">(public)</span></p>
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/plans/:id</span></p>
+            <p><span class="text-emerald-400">POST</span> / <span class="text-tertiary">PUT</span> / <span class="text-error">DELETE</span> <span class="text-zinc-600">(admin)</span></p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-tertiary/10 text-tertiary border border-tertiary/20">Docs</span>
+            <span class="text-xs text-outline">108 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/docs</span> <span class="text-zinc-600">(public)</span></p>
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/docs/:slug</span></p>
+            <p><span class="text-emerald-400">POST</span> / <span class="text-tertiary">PUT</span> / <span class="text-error">DELETE</span> <span class="text-zinc-600">(admin)</span></p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Content</span>
+            <span class="text-xs text-outline">103 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/content</span> <span class="text-zinc-600">(public CMS)</span></p>
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/content/:id</span></p>
+            <p><span class="text-emerald-400">POST</span> / <span class="text-tertiary">PUT</span> / <span class="text-error">DELETE</span> <span class="text-zinc-600">(admin)</span></p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-primary/10 text-primary border border-primary/20">Onboarding</span>
+            <span class="text-xs text-outline">62 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/onboarding</span></p>
+            <p><span class="text-tertiary">PUT</span> <span class="text-on-surface-variant">/api/onboarding/step</span></p>
+            <p><span class="text-emerald-400">POST</span> <span class="text-on-surface-variant">/api/onboarding/complete</span></p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="badge bg-error/10 text-error border border-error/20">Admin</span>
+            <span class="text-xs text-outline">138 LOC</span>
+          </div>
+          <div class="space-y-2 font-mono text-xs">
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/admin/stats</span></p>
+            <p><span class="text-primary">GET</span> <span class="text-on-surface-variant">/api/admin/users</span></p>
+            <p><span class="text-primary">GET</span> / <span class="text-tertiary">PUT</span> / <span class="text-error">DELETE</span> <span class="text-on-surface-variant">/api/admin/users/:id</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 5: SETUP GUIDE -->
+  <!-- ============================================================ -->
+  <section id="setup" class="page-break max-w-5xl mx-auto px-6 pb-24 print-white">
+    <div class="relative">
+      <span class="section-number">05</span>
+      <p class="font-mono text-sm text-primary mb-2 uppercase tracking-[0.2em]">Section 05</p>
+      <h2 class="font-headline font-bold text-4xl mb-2">Setup Guide</h2>
+      <p class="text-on-surface-variant mb-12">Get MemoryOS running locally in under 5 minutes</p>
+    </div>
+
+    <!-- Prerequisites -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Prerequisites</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      <div class="glass-card rounded-2xl p-5 text-center">
+        <p class="font-headline font-bold text-lg mb-1">Node.js</p>
+        <p class="text-sm text-on-surface-variant">v20+</p>
+      </div>
+      <div class="glass-card rounded-2xl p-5 text-center">
+        <p class="font-headline font-bold text-lg mb-1">Docker</p>
+        <p class="text-sm text-on-surface-variant">v24+ with Compose</p>
+      </div>
+      <div class="glass-card rounded-2xl p-5 text-center">
+        <p class="font-headline font-bold text-lg mb-1">PostgreSQL</p>
+        <p class="text-sm text-on-surface-variant">v16 (via Docker)</p>
+      </div>
+      <div class="glass-card rounded-2xl p-5 text-center">
+        <p class="font-headline font-bold text-lg mb-1">npm</p>
+        <p class="text-sm text-on-surface-variant">v10+</p>
+      </div>
+    </div>
+
+    <!-- Quick Start -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Quick Start (Docker)</h3>
+    <div class="space-y-4 mb-10">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-start gap-4">
+          <span class="font-headline font-bold text-2xl text-primary/30 select-none">1</span>
+          <div class="flex-1">
+            <p class="font-headline font-medium mb-2">Clone &amp; start all services</p>
+            <div class="code-block p-4">
+              <pre><span class="text-zinc-500">$</span> <span class="text-emerald-400">git clone</span> <span class="text-on-surface-variant">&lt;repo-url&gt;</span> memoryos
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">cd</span> memoryos
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose up --build</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-start gap-4">
+          <span class="font-headline font-bold text-2xl text-primary/30 select-none">2</span>
+          <div class="flex-1">
+            <p class="font-headline font-medium mb-2">Access the application</p>
+            <div class="code-block p-4">
+              <pre><span class="text-zinc-600"># Frontend</span>
+<span class="text-primary">http://localhost:3000</span>
+
+<span class="text-zinc-600"># API</span>
+<span class="text-secondary">http://localhost:8000/api</span>
+
+<span class="text-zinc-600"># Health check</span>
+<span class="text-tertiary">http://localhost:8000/api/health</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-start gap-4">
+          <span class="font-headline font-bold text-2xl text-primary/30 select-none">3</span>
+          <div class="flex-1">
+            <p class="font-headline font-medium mb-2">Default credentials</p>
+            <div class="code-block p-4">
+              <pre><span class="text-zinc-600"># Database</span>
+<span class="text-primary">Host:</span>     <span class="text-on-surface-variant">localhost:5432</span>
+<span class="text-primary">Database:</span> <span class="text-on-surface-variant">memoryos</span>
+<span class="text-primary">User:</span>     <span class="text-on-surface-variant">memoryos</span>
+<span class="text-primary">Password:</span> <span class="text-on-surface-variant">memoryos</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Local Development -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Local Development (Without Docker)</h3>
+    <div class="space-y-4 mb-10">
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-start gap-4">
+          <span class="font-headline font-bold text-2xl text-primary/30 select-none">1</span>
+          <div class="flex-1">
+            <p class="font-headline font-medium mb-2">Start PostgreSQL &amp; setup backend</p>
+            <div class="code-block p-4">
+              <pre><span class="text-zinc-600"># Start just the database</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose up db -d</span>
+
+<span class="text-zinc-600"># Install backend dependencies</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">cd</span> backend
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npm install</span>
+
+<span class="text-zinc-600"># Copy environment variables</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">cp</span> .env.example .env
+
+<span class="text-zinc-600"># Run database migrations &amp; seed</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npx prisma migrate dev</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npx prisma db seed</span>
+
+<span class="text-zinc-600"># Start backend (dev mode with hot reload)</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npm run dev</span>    <span class="text-zinc-600"># Runs on port 4000</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-start gap-4">
+          <span class="font-headline font-bold text-2xl text-primary/30 select-none">2</span>
+          <div class="flex-1">
+            <p class="font-headline font-medium mb-2">Start frontend</p>
+            <div class="code-block p-4">
+              <pre><span class="text-zinc-500">$</span> <span class="text-emerald-400">cd</span> frontend
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npm install</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npm run dev</span>    <span class="text-zinc-600"># Runs on port 3000</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Environment Variables -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Environment Variables</h3>
+    <div class="glass-card rounded-2xl overflow-hidden mb-10">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-outline-variant/20">
+            <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline">Variable</th>
+            <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline">Default</th>
+            <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-outline font-headline hidden md:table-cell">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant/10 font-mono text-sm">
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">DATABASE_URL</td>
+            <td class="px-6 py-3 text-on-surface-variant text-xs">postgresql://...@localhost:5432/memoryos</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">PostgreSQL connection string</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">JWT_SECRET</td>
+            <td class="px-6 py-3 text-error text-xs">change-me</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">Access token signing secret</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">JWT_REFRESH_SECRET</td>
+            <td class="px-6 py-3 text-error text-xs">change-me</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">Refresh token signing secret</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">JWT_EXPIRES_IN</td>
+            <td class="px-6 py-3 text-on-surface-variant text-xs">15m</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">Access token TTL</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">JWT_REFRESH_EXPIRES_IN</td>
+            <td class="px-6 py-3 text-on-surface-variant text-xs">7d</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">Refresh token TTL</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">PORT</td>
+            <td class="px-6 py-3 text-on-surface-variant text-xs">4000 (dev) / 8000 (prod)</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">API server port</td>
+          </tr>
+          <tr class="table-row transition-colors">
+            <td class="px-6 py-3 text-primary">NODE_ENV</td>
+            <td class="px-6 py-3 text-on-surface-variant text-xs">development</td>
+            <td class="px-6 py-3 text-on-surface-variant hidden md:table-cell text-xs" style="font-family: Inter, sans-serif;">Runtime environment</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Useful Commands -->
+    <h3 class="font-headline font-semibold text-2xl mb-6">Useful Commands</h3>
+    <div class="glass-card rounded-2xl p-6">
+      <div class="code-block p-4">
+        <pre><span class="text-zinc-600"># Full stack (production-like)</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose up --build</span>
+
+<span class="text-zinc-600"># Stop all services</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose down</span>
+
+<span class="text-zinc-600"># Reset database (delete volume)</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose down -v</span>
+
+<span class="text-zinc-600"># Prisma Studio (visual DB editor)</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">cd</span> backend && <span class="text-emerald-400">npx prisma studio</span>
+
+<span class="text-zinc-600"># Generate Prisma client after schema changes</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npx prisma generate</span>
+
+<span class="text-zinc-600"># Create new migration</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">npx prisma migrate dev --name</span> <span class="text-on-surface-variant">your_migration_name</span>
+
+<span class="text-zinc-600"># View API logs</span>
+<span class="text-zinc-500">$</span> <span class="text-emerald-400">docker compose logs -f api</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER -->
+  <!-- ============================================================ -->
+  <footer class="border-t border-outline-variant/10 py-12 px-6 text-center no-print">
+    <p class="text-sm text-outline">
+      MemoryOS Project Documentation &mdash; Generated <script>document.write(new Date().toISOString().split('T')[0])</script>
+    </p>
+    <p class="text-xs text-outline/50 mt-2">
+      Persistent context &bull; 90% token reduction &bull; Multi-agent synergy
+    </p>
+  </footer>
+
+</body>
+</html>

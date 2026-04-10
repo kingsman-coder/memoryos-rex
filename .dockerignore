@@ -1,0 +1,10 @@
+node_modules
+.git
+.z
+.DS_Store
+*.log
+.env
+PROJECT_REPORT.html
+TEST_REPORT.md
+README.md
+CLAUDE.md

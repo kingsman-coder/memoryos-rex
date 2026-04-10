@@ -1,0 +1,65 @@
+services:
+  # ─── Frontend (Next.js static export + Nginx) ─────────
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    networks:
+      - memoryos
+
+  # ─── API (Express.js + Prisma) ────────────────────────
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "postgresql://memoryos:memoryos@db:5432/memoryos?schema=public"
+      JWT_SECRET: "change-me-to-a-secure-random-string"
+      JWT_REFRESH_SECRET: "change-me-to-another-secure-random-string"
+      JWT_EXPIRES_IN: "15m"
+      JWT_REFRESH_EXPIRES_IN: "7d"
+      PORT: 8000
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8000/api/health').then(r => { if (!r.ok) throw new Error(); })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - memoryos
+
+  # ─── Database (PostgreSQL 16) ─────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: memoryos
+      POSTGRES_PASSWORD: memoryos
+      POSTGRES_DB: memoryos
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memoryos"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memoryos
+
+volumes:
+  pgdata:
+
+networks:
+  memoryos:
+    driver: bridge
